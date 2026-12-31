@@ -1,27 +1,42 @@
 /* eslint-disable no-console */
-const { spawn } = require('child_process');
-const path = require('path');
+const { spawn } = require("child_process");
 
-const webpack = spawn('npx', ['webpack', '--mode=development', '--watch']);
+const webpackCli = require.resolve("webpack/bin/webpack");
 
-webpack.on('error', (webpackError) => {
-  if (webpackError) {
-    console.error(webpackError);
-    process.exit(1);
+const webpack = spawn(
+  process.execPath,
+  [webpackCli, "--mode=development", "--watch"],
+  {
+    stdio: ["inherit", "pipe", "pipe"],
+  },
+);
+
+webpack.on("error", (error) => {
+  console.error("WEBPACK ERROR:", error);
+  process.exit(1);
+});
+
+webpack.stdout.on("data", (chunk) => {
+  const output = chunk.toString();
+  console.log(output);
+
+  if (process.send) {
+    process.send(output);
   }
 });
 
-webpack.stdout.on('data', (chunk) => {
-  const stdout = chunk.toString();
-  console.log(stdout);
-  process.send(stdout);
+webpack.stderr.on("data", (chunk) => {
+  const output = chunk.toString();
+  console.error(output);
+
+  if (process.send) {
+    process.send(output);
+  }
 });
 
-webpack.stdout.on('error', (error) => {
-  console.log(error);
-});
-
-webpack.stderr.on('data', (chunk) => {
-  const stderr = chunk.toString();
-  console.log(stderr);
+webpack.on("exit", (code) => {
+  if (code !== 0) {
+    console.error(`WEBPACK exited with code ${code}`);
+    process.exitCode = code || 1;
+  }
 });
