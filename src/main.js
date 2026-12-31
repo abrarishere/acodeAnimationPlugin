@@ -581,6 +581,93 @@ ${this.keyframesInput.value}
 
     const codePanel = this.createPanel("Generated CSS", codeContent);
 
+    // Promotional links
+    const promoItems = [
+      {
+        label: "CodeBoard ↗",
+        url: "https://github.com/abrarishere/codeboard",
+      },
+
+      // Add more projects here:
+      // {
+      //   label: "Another Project ↗",
+      //   url: "https://github.com/username/project",
+      // },
+    ];
+
+    const promoDismissedUntilKey = "acode-motion-studio-promo-dismissed-until";
+
+    const ONE_DAY = 24 * 60 * 60 * 1000;
+
+    let promoDismissed = false;
+
+    try {
+      const dismissedUntil = Number(
+        localStorage.getItem(promoDismissedUntilKey) || 0,
+      );
+
+      promoDismissed = dismissedUntil > Date.now();
+    } catch (error) {
+      // Ignore unavailable storage.
+    }
+
+    if (!promoDismissed && promoItems.length > 0) {
+      const promo = createElement("div", {
+        className: "codeboard-promo",
+      });
+
+      const promoText = createElement("span", {
+        className: "codeboard-promo-text",
+        text: "Also made:",
+      });
+
+      promo.appendChild(promoText);
+
+      promoItems.forEach((item, index) => {
+        if (index > 0) {
+          promo.appendChild(
+            createElement("span", {
+              className: "codeboard-promo-separator",
+              text: "·",
+            }),
+          );
+        }
+
+        const link = createElement("a", {
+          className: "codeboard-promo-link",
+          text: item.label,
+          attributes: {
+            href: item.url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+        });
+
+        promo.appendChild(link);
+      });
+
+      const promoClose = createButton("×", "codeboard-promo-close", () => {
+        promo.remove();
+
+        try {
+          localStorage.setItem(
+            promoDismissedUntilKey,
+            String(Date.now() + ONE_DAY),
+          );
+        } catch (error) {
+          // Dismiss for this session if storage is unavailable.
+        }
+      });
+
+      promoClose.setAttribute(
+        "aria-label",
+        "Dismiss promotional links for one day",
+      );
+
+      promo.appendChild(promoClose);
+      container.appendChild(promo);
+    }
+
     // Assemble interface
 
     container.append(

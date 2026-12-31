@@ -30,3 +30,8 @@ Install through Acode's plugin installer using the plugin source, or build the p
 npm install
 npm run build
 ```
+
+
+## More from the developer
+
+If you find Motion Studio useful, you may also like **[CodeBoard](https://github.com/abrarishere/codeboard)** — a coding-focused Android keyboard with programming-friendly layouts, symbols, navigation keys, clipboard tools, and customization options.

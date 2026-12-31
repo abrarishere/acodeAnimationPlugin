@@ -1,2 +1,6 @@
 node_modules
 .git
+# Local development certificates
+.devServer/server.crt
+.devServer/server.key
+.devServer/*.backup
